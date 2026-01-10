@@ -45,5 +45,8 @@ export function createServer() {
 
   app.get("/api/demo", handleDemo);
 
+  // Seed database with demo data
+  app.post("/api/seed", seedDatabase);
+
   return app;
 }
