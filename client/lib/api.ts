@@ -273,10 +273,220 @@ class SupabaseAPI implements ApiService {
 }
 
 /**
+ * Express API Implementation
+ * Uses the local Express backend via /api endpoints
+ */
+class ExpressAPI implements ApiService {
+  private baseUrl = "/api";
+
+  async getCategories(): Promise<Category[]> {
+    try {
+      const response = await fetch(`${this.baseUrl}/categories`);
+      if (!response.ok) throw new Error("Failed to fetch categories");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error fetching categories from Express:", error);
+      return [];
+    }
+  }
+
+  async addCategory(category: Category): Promise<Category> {
+    try {
+      const response = await fetch(`${this.baseUrl}/categories`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(category),
+      });
+      if (!response.ok) throw new Error("Failed to add category");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error adding category:", error);
+      throw error;
+    }
+  }
+
+  async updateCategory(id: string, category: Category): Promise<Category> {
+    try {
+      const response = await fetch(`${this.baseUrl}/categories/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(category),
+      });
+      if (!response.ok) throw new Error("Failed to update category");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error updating category:", error);
+      throw error;
+    }
+  }
+
+  async deleteCategory(id: string): Promise<void> {
+    try {
+      const response = await fetch(`${this.baseUrl}/categories/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Failed to delete category");
+    } catch (error) {
+      console.error("[CostCalc] Error deleting category:", error);
+      throw error;
+    }
+  }
+
+  async getMaterials(): Promise<RawMaterial[]> {
+    try {
+      const response = await fetch(`${this.baseUrl}/raw-materials`);
+      if (!response.ok) throw new Error("Failed to fetch materials");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error fetching materials from Express:", error);
+      return [];
+    }
+  }
+
+  async addMaterial(material: RawMaterial): Promise<RawMaterial> {
+    try {
+      const response = await fetch(`${this.baseUrl}/raw-materials`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(material),
+      });
+      if (!response.ok) throw new Error("Failed to add material");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error adding material:", error);
+      throw error;
+    }
+  }
+
+  async updateMaterial(
+    id: string,
+    material: RawMaterial
+  ): Promise<RawMaterial> {
+    try {
+      const response = await fetch(`${this.baseUrl}/raw-materials/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(material),
+      });
+      if (!response.ok) throw new Error("Failed to update material");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error updating material:", error);
+      throw error;
+    }
+  }
+
+  async deleteMaterial(id: string): Promise<void> {
+    try {
+      const response = await fetch(`${this.baseUrl}/raw-materials/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Failed to delete material");
+    } catch (error) {
+      console.error("[CostCalc] Error deleting material:", error);
+      throw error;
+    }
+  }
+
+  async getRecipes(): Promise<Recipe[]> {
+    try {
+      const response = await fetch(`${this.baseUrl}/recipes`);
+      if (!response.ok) throw new Error("Failed to fetch recipes");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error fetching recipes from Express:", error);
+      return [];
+    }
+  }
+
+  async addRecipe(recipe: Recipe): Promise<Recipe> {
+    try {
+      const response = await fetch(`${this.baseUrl}/recipes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(recipe),
+      });
+      if (!response.ok) throw new Error("Failed to add recipe");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error adding recipe:", error);
+      throw error;
+    }
+  }
+
+  async updateRecipe(id: string, recipe: Recipe): Promise<Recipe> {
+    try {
+      const response = await fetch(`${this.baseUrl}/recipes/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(recipe),
+      });
+      if (!response.ok) throw new Error("Failed to update recipe");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error updating recipe:", error);
+      throw error;
+    }
+  }
+
+  async deleteRecipe(id: string): Promise<void> {
+    try {
+      const response = await fetch(`${this.baseUrl}/recipes/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Failed to delete recipe");
+    } catch (error) {
+      console.error("[CostCalc] Error deleting recipe:", error);
+      throw error;
+    }
+  }
+
+  async getProductions(): Promise<Production[]> {
+    try {
+      const response = await fetch(`${this.baseUrl}/productions`);
+      if (!response.ok) throw new Error("Failed to fetch productions");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error fetching productions from Express:", error);
+      return [];
+    }
+  }
+
+  async addProduction(production: Production): Promise<Production> {
+    try {
+      const response = await fetch(`${this.baseUrl}/productions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(production),
+      });
+      if (!response.ok) throw new Error("Failed to add production");
+      return response.json();
+    } catch (error) {
+      console.error("[CostCalc] Error adding production:", error);
+      throw error;
+    }
+  }
+
+  async deleteProduction(id: string): Promise<void> {
+    try {
+      const response = await fetch(`${this.baseUrl}/productions/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Failed to delete production");
+    } catch (error) {
+      console.error("[CostCalc] Error deleting production:", error);
+      throw error;
+    }
+  }
+}
+
+/**
  * Factory function to create the appropriate API service
  */
 export const createApiService = (): ApiService => {
   switch (DB_TYPE) {
+    case "express":
+      return new ExpressAPI();
     case "supabase":
       return new SupabaseAPI();
     case "neon":
