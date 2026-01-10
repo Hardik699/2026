@@ -3,6 +3,10 @@ import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import { seedDatabase } from "./routes/seed";
+import categoriesRouter from "./routes/categories";
+import materialsRouter from "./routes/raw-materials";
+import recipesRouter from "./routes/recipes";
+import productionsRouter from "./routes/productions";
 import { connectToDatabase } from "./db";
 
 let dbConnected = false;
