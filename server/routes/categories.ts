@@ -10,7 +10,16 @@ router.get("/", async (req: Request, res: Response) => {
   try {
     const db = await getDatabase();
     const categories = await db.collection("categories").find({}).toArray();
-    res.json(categories);
+
+    // Convert MongoDB _id to id for frontend compatibility
+    const formatted = categories.map((c: any) => ({
+      id: c._id.toString(),
+      name: c.name,
+      description: c.description,
+      createdAt: c.createdAt,
+    }));
+
+    res.json(formatted);
   } catch (error) {
     console.error("[CostCalc] Error fetching categories:", error);
     res.status(500).json({ error: "Failed to fetch categories" });
