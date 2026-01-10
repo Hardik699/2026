@@ -17,13 +17,19 @@ export async function connectToDatabase(): Promise<Db> {
   }
 
   if (!MONGODB_URI) {
+    console.warn(
+      "[CostCalc] ⚠️  MONGODB_URI not configured. Running in offline mode."
+    );
     throw new Error(
-      "MONGODB_URI is not defined. Please set it in your .env file."
+      "MONGODB_URI is not defined. Please set it in your environment."
     );
   }
 
   try {
-    const client = new MongoClient(MONGODB_URI);
+    const client = new MongoClient(MONGODB_URI, {
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 5000,
+    });
     await client.connect();
     console.log("[CostCalc] ✅ Connected to MongoDB");
 
@@ -36,6 +42,7 @@ export async function connectToDatabase(): Promise<Db> {
     return dbInstance;
   } catch (error) {
     console.error("[CostCalc] MongoDB Connection Error:", error);
+    console.log("[CostCalc] App will run without MongoDB. Check your credentials.");
     throw error;
   }
 }
