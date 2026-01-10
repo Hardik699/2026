@@ -17,7 +17,12 @@ import {
 } from "./calculations";
 
 // Detect which database backend to use
-const detectDatabaseType = (): "supabase" | "neon" | "localStorage" => {
+const detectDatabaseType = (): "express" | "supabase" | "neon" | "localStorage" => {
+  // Check for Express backend (always available in development)
+  if (typeof window !== "undefined" && window.location.hostname) {
+    return "express";
+  }
+
   // Check for Supabase
   if (
     import.meta.env.VITE_SUPABASE_URL &&
