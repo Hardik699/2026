@@ -52,5 +52,11 @@ export function createServer() {
   // Seed database with demo data
   app.post("/api/seed", seedDatabase);
 
+  // Register CRUD routes
+  app.use("/api/categories", categoriesRouter);
+  app.use("/api/raw-materials", materialsRouter);
+  app.use("/api/recipes", recipesRouter);
+  app.use("/api/productions", productionsRouter);
+
   return app;
 }
