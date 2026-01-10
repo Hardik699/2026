@@ -14,14 +14,17 @@ export function createServer() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  // Initialize MongoDB connection on startup
+  // Initialize MongoDB connection on startup (non-blocking)
   connectToDatabase()
     .then(() => {
       dbConnected = true;
       console.log("[CostCalc] 🚀 Server initialized with MongoDB connection");
     })
     .catch((error) => {
-      console.error("[CostCalc] ⚠️  Failed to connect to MongoDB:", error);
+      console.warn("[CostCalc] ⚠️  MongoDB connection failed. App will run in offline mode.");
+      console.warn(
+        "[CostCalc] Please verify your MONGODB_URI environment variable and MongoDB Atlas credentials."
+      );
       dbConnected = false;
     });
 
