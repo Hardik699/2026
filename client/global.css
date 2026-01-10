@@ -1,0 +1,124 @@
+/** @import must precede all other statements */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /**
+   * Tailwind CSS theme
+   * tailwind.config.ts expects the following color variables to be expressed as HSL values.
+   * A different format will require also updating the theme in tailwind.config.ts.
+  */
+  :root {
+    --background: 10 15% 8%;
+    --foreground: 0 0% 95%;
+
+    --card: 10 12% 12%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 10 12% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 265 85% 55%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 180 70% 45%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 10 8% 25%;
+    --muted-foreground: 0 0% 65%;
+
+    --accent: 40 90% 50%;
+    --accent-foreground: 10 15% 8%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 10 10% 20%;
+    --input: 10 12% 15%;
+    --ring: 265 85% 55%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 10 12% 10%;
+    --sidebar-foreground: 0 0% 90%;
+    --sidebar-primary: 265 85% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 180 70% 45%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 10 10% 20%;
+    --sidebar-ring: 265 85% 55%;
+
+    --neon-cyan: 180 100% 50%;
+    --neon-lime: 90 100% 50%;
+    --neon-pink: 320 100% 60%;
+    --neon-orange: 35 100% 55%;
+  }
+
+  .dark {
+    --background: 10 15% 8%;
+    --foreground: 0 0% 95%;
+
+    --card: 10 12% 12%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 10 12% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 265 85% 55%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 180 70% 45%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 10 8% 25%;
+    --muted-foreground: 0 0% 65%;
+
+    --accent: 40 90% 50%;
+    --accent-foreground: 10 15% 8%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 10 10% 20%;
+    --input: 10 12% 15%;
+    --ring: 265 85% 55%;
+
+    --sidebar-background: 10 12% 10%;
+    --sidebar-foreground: 0 0% 90%;
+    --sidebar-primary: 265 85% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 180 70% 45%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 10 10% 20%;
+    --sidebar-ring: 265 85% 55%;
+
+    --neon-cyan: 180 100% 50%;
+    --neon-lime: 90 100% 50%;
+    --neon-pink: 320 100% 60%;
+    --neon-orange: 35 100% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  pre,
+  code {
+    overflow-x: auto;
+    white-space: pre;
+  }
+}
