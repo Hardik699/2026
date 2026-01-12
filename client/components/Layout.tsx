@@ -16,6 +16,7 @@ import { useData } from "@/lib/DataContext";
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const location = useLocation();
+  const { isConnected, isSyncing, lastSyncTime, syncError, syncAllData } = useData();
 
   const navItems = [
     { path: "/", label: "Dashboard", icon: BarChart3 },
