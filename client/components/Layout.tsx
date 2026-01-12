@@ -100,14 +100,27 @@ const Layout = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Mobile Menu Button */}
-        <div className="lg:hidden bg-sidebar border-b border-sidebar-border p-4">
+        {/* Header with Connection Status */}
+        <div className="bg-card border-b border-border px-6 py-4 flex items-center justify-between gap-4">
+          {/* Mobile Menu Button */}
           <button
             onClick={() => setSidebarOpen(true)}
-            className="p-2 hover:bg-sidebar-accent rounded-lg"
+            className="lg:hidden p-2 hover:bg-card rounded-lg"
           >
             <Menu className="w-6 h-6" />
           </button>
+
+          {/* Spacer */}
+          <div className="flex-1 hidden lg:block" />
+
+          {/* Connection Status */}
+          <ConnectionStatus
+            isConnected={isConnected}
+            isSyncing={isSyncing}
+            lastSyncTime={lastSyncTime}
+            syncError={syncError}
+            onManualSync={syncAllData}
+          />
         </div>
 
         {/* Content */}
