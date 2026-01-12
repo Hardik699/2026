@@ -113,18 +113,24 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
         api.getProductions(),
       ]);
 
-      // Update states with fresh data
-      setCategories(cats);
-      setRawMaterials(mats);
-      setRecipes(recs);
-      setProductions(prods);
+      // Only update states if we got valid data
+      // This prevents showing "no data" state during sync
+      if (cats && Array.isArray(cats)) setCategories(cats);
+      if (mats && Array.isArray(mats)) setRawMaterials(mats);
+      if (recs && Array.isArray(recs)) setRecipes(recs);
+      if (prods && Array.isArray(prods)) setProductions(prods);
 
       // Update sync metadata
       setLastSyncTime(new Date());
       setSyncCount((prev) => prev + 1);
       setSyncError(null);
 
-      console.log("[CostCalc] Data sync completed successfully");
+      console.log("[CostCalc] Data sync completed successfully", {
+        categories: cats?.length,
+        materials: mats?.length,
+        recipes: recs?.length,
+        productions: prods?.length,
+      });
     } catch (error) {
       console.error("[CostCalc] Sync error:", error);
       setSyncError(
@@ -132,6 +138,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
           ? error.message
           : "Sync failed. Reconnecting..."
       );
+      // Keep existing data on sync error
     } finally {
       isSyncingRef.current = false;
       setIsSyncing(false);
