@@ -10,6 +10,7 @@ import productionsRouter from "./routes/productions";
 import { connectToDatabase } from "./db";
 
 let dbConnected = false;
+const startTime = Date.now();
 
 export function createServer() {
   const app = express();
@@ -35,9 +36,13 @@ export function createServer() {
 
   // Health check endpoint
   app.get("/api/health", (_req, res) => {
+    const uptime = (Date.now() - startTime) / 1000; // in seconds
     res.json({
       status: "API running successfully",
       mongodb: dbConnected ? "connected" : "disconnected",
+      timestamp: new Date().toISOString(),
+      uptime: Math.round(uptime),
+      environment: process.env.NODE_ENV || "development",
     });
   });
 
