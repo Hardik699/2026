@@ -4,6 +4,8 @@ import React, {
   useState,
   ReactNode,
   useEffect,
+  useCallback,
+  useRef,
 } from "react";
 import {
   RawMaterial,
@@ -19,6 +21,11 @@ interface DataContextType {
   rawMaterials: RawMaterial[];
   recipes: Recipe[];
   productions: Production[];
+  isConnected: boolean;
+  isSyncing: boolean;
+  lastSyncTime: Date | null;
+  syncError: string | null;
+  syncCount: number;
   addCategory: (category: Category) => void;
   updateCategory: (id: string, category: Category) => void;
   deleteCategory: (id: string) => void;
@@ -30,6 +37,8 @@ interface DataContextType {
   deleteRecipe: (id: string) => void;
   addProduction: (production: Production) => void;
   deleteProduction: (id: string) => void;
+  checkDatabaseConnection: () => Promise<boolean>;
+  syncAllData: () => Promise<void>;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
