@@ -50,8 +50,95 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
   const [rawMaterials, setRawMaterials] = useState<RawMaterial[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [productions, setProductions] = useState<Production[]>([]);
+  const [isConnected, setIsConnected] = useState<boolean>(false);
+  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncCount, setSyncCount] = useState<number>(0);
 
-  // Load data from API (auto-detects database type) on mount
+  // Ref to prevent multiple simultaneous syncs
+  const isSyncingRef = useRef<boolean>(false);
+
+  // Check database connection
+  const checkDatabaseConnection = useCallback(async (): Promise<boolean> => {
+    try {
+      const response = await fetch("/api/health", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Health check failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const connected = data.mongodb === "connected";
+
+      setIsConnected(connected);
+
+      if (!connected) {
+        setSyncError("Database disconnected. Reconnecting...");
+      } else {
+        setSyncError(null);
+      }
+
+      return connected;
+    } catch (error) {
+      console.error("[CostCalc] Connection check failed:", error);
+      setIsConnected(false);
+      setSyncError(
+        error instanceof Error ? error.message : "Connection check failed"
+      );
+      return false;
+    }
+  }, []);
+
+  // Sync all data from database
+  const syncAllData = useCallback(async (): Promise<void> => {
+    // Skip if already syncing
+    if (isSyncingRef.current || !isConnected) {
+      return;
+    }
+
+    isSyncingRef.current = true;
+    setIsSyncing(true);
+    setSyncError(null);
+
+    try {
+      // Fetch all data in parallel
+      const [cats, mats, recs, prods] = await Promise.all([
+        api.getCategories(),
+        api.getMaterials(),
+        api.getRecipes(),
+        api.getProductions(),
+      ]);
+
+      // Update states with fresh data
+      setCategories(cats);
+      setRawMaterials(mats);
+      setRecipes(recs);
+      setProductions(prods);
+
+      // Update sync metadata
+      setLastSyncTime(new Date());
+      setSyncCount((prev) => prev + 1);
+      setSyncError(null);
+
+      console.log("[CostCalc] Data sync completed successfully");
+    } catch (error) {
+      console.error("[CostCalc] Sync error:", error);
+      setSyncError(
+        error instanceof Error
+          ? error.message
+          : "Sync failed. Reconnecting..."
+      );
+    } finally {
+      isSyncingRef.current = false;
+      setIsSyncing(false);
+    }
+  }, [isConnected]);
+
+  // Load data from API on mount
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -65,14 +152,43 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
         setRawMaterials(mats);
         setRecipes(recs);
         setProductions(prods);
+        setLastSyncTime(new Date());
       } catch (error) {
-        console.error("[CostCalc] Error loading data:", error);
-        // Silently fail - data will be empty, user can add new data
+        console.error("[CostCalc] Error loading initial data:", error);
       }
     };
 
     loadData();
-  }, []);
+
+    // Check connection on mount
+    checkDatabaseConnection();
+  }, [checkDatabaseConnection]);
+
+  // Connection check interval (every 5 seconds)
+  useEffect(() => {
+    const connectionCheckTimer = setInterval(() => {
+      checkDatabaseConnection();
+    }, 5000);
+
+    return () => clearInterval(connectionCheckTimer);
+  }, [checkDatabaseConnection]);
+
+  // Auto-sync interval (every 10 seconds when connected)
+  useEffect(() => {
+    if (!isConnected) {
+      return;
+    }
+
+    // Sync immediately on connect
+    syncAllData();
+
+    // Setup interval for subsequent syncs
+    const syncTimer = setInterval(() => {
+      syncAllData();
+    }, 10000);
+
+    return () => clearInterval(syncTimer);
+  }, [isConnected, syncAllData]);
 
   // Save to API (auto-detects database type) whenever data changes
   // Note: For optimal performance, we're just syncing to localStorage
