@@ -16,7 +16,8 @@ import { useData } from "@/lib/DataContext";
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const location = useLocation();
-  const { isConnected, isSyncing, lastSyncTime, syncError, syncAllData } = useData();
+  const { isConnected, isSyncing, lastSyncTime, syncError, syncAllData } =
+    useData();
 
   const navItems = [
     { path: "/", label: "Dashboard", icon: BarChart3 },
@@ -34,7 +35,7 @@ const Layout = () => {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {/* Header */}
@@ -48,9 +49,7 @@ const Layout = () => {
                 <h1 className="text-xl font-bold text-sidebar-foreground">
                   CostCalc
                 </h1>
-                <p className="text-xs text-sidebar-accent-foreground">
-                  Pro
-                </p>
+                <p className="text-xs text-sidebar-accent-foreground">Pro</p>
               </div>
             </div>
             <button
@@ -75,7 +74,7 @@ const Layout = () => {
                   "flex items-center gap-3 px-4 py-3 rounded-lg transition-all",
                   isActive(item.path)
                     ? "bg-gradient-to-r from-sidebar-primary to-secondary text-sidebar-primary-foreground font-semibold"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent",
                 )}
               >
                 <Icon className="w-5 h-5" />

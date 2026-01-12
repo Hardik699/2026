@@ -87,7 +87,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
       console.error("[CostCalc] Connection check failed:", error);
       setIsConnected(false);
       setSyncError(
-        error instanceof Error ? error.message : "Connection check failed"
+        error instanceof Error ? error.message : "Connection check failed",
       );
       return false;
     }
@@ -134,9 +134,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
     } catch (error) {
       console.error("[CostCalc] Sync error:", error);
       setSyncError(
-        error instanceof Error
-          ? error.message
-          : "Sync failed. Reconnecting..."
+        error instanceof Error ? error.message : "Sync failed. Reconnecting...",
       );
       // Keep existing data on sync error
     } finally {
@@ -229,9 +227,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const updateCategory = (id: string, category: Category) => {
-    setCategories((prev) =>
-      prev.map((c) => (c.id === id ? category : c))
-    );
+    setCategories((prev) => prev.map((c) => (c.id === id ? category : c)));
   };
 
   const deleteCategory = (id: string) => {
@@ -243,9 +239,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const updateRawMaterial = (id: string, material: RawMaterial) => {
-    setRawMaterials((prev) =>
-      prev.map((m) => (m.id === id ? material : m))
-    );
+    setRawMaterials((prev) => prev.map((m) => (m.id === id ? material : m)));
   };
 
   const deleteRawMaterial = (id: string) => {

@@ -28,8 +28,7 @@ export const ConnectionStatus = ({
 
     if (diffSeconds < 60) return "just now";
     if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}m ago`;
-    if (diffSeconds < 86400)
-      return `${Math.floor(diffSeconds / 3600)}h ago`;
+    if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}h ago`;
     return `${Math.floor(diffSeconds / 86400)}d ago`;
   };
 
@@ -54,9 +53,7 @@ export const ConnectionStatus = ({
           <div
             className={cn(
               "w-2 h-2 rounded-full",
-              isConnected
-                ? "bg-green-500"
-                : "bg-destructive"
+              isConnected ? "bg-green-500" : "bg-destructive",
             )}
           />
           {isConnected && (
@@ -80,7 +77,7 @@ export const ConnectionStatus = ({
           <div
             className={cn(
               "font-medium leading-none",
-              isConnected ? "text-foreground" : "text-destructive"
+              isConnected ? "text-foreground" : "text-destructive",
             )}
           >
             {isConnected ? "Connected" : "Disconnected"}
@@ -103,7 +100,7 @@ export const ConnectionStatus = ({
               <span
                 className={cn(
                   "font-medium",
-                  isConnected ? "text-green-500" : "text-destructive"
+                  isConnected ? "text-green-500" : "text-destructive",
                 )}
               >
                 {isConnected ? "Connected" : "Disconnected"}

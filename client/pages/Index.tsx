@@ -4,7 +4,15 @@ import { formatCurrency, formatDate } from "@/lib/calculations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
-import { Eye, Trash2, Plus, Zap, Search, Calendar, RefreshCw } from "lucide-react";
+import {
+  Eye,
+  Trash2,
+  Plus,
+  Zap,
+  Search,
+  Calendar,
+  RefreshCw,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -13,7 +21,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 const Index = () => {
   const { productions, recipes, deleteProduction, isSyncing } = useData();
@@ -49,21 +63,21 @@ const Index = () => {
     {
       label: "Total Raw Cost",
       value: formatCurrency(
-        filteredProductions.reduce((sum, p) => sum + p.rawCost, 0)
+        filteredProductions.reduce((sum, p) => sum + p.rawCost, 0),
       ),
       color: "from-neon-pink to-accent",
     },
     {
       label: "Total Profit",
       value: formatCurrency(
-        filteredProductions.reduce((sum, p) => sum + p.profit, 0)
+        filteredProductions.reduce((sum, p) => sum + p.profit, 0),
       ),
       color: "from-neon-lime to-accent",
     },
     {
       label: "Total Final Cost",
       value: formatCurrency(
-        filteredProductions.reduce((sum, p) => sum + p.finalCost, 0)
+        filteredProductions.reduce((sum, p) => sum + p.finalCost, 0),
       ),
       color: "from-neon-cyan to-primary",
     },
@@ -92,7 +106,10 @@ const Index = () => {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, idx) => (
-          <Card key={idx} className="bg-card border-border hover:border-primary transition-colors">
+          <Card
+            key={idx}
+            className="bg-card border-border hover:border-primary transition-colors"
+          >
             <CardContent className="p-6">
               <p className="text-sm text-muted-foreground">{stat.label}</p>
               <p className="text-2xl font-bold mt-2 text-foreground">
@@ -138,7 +155,8 @@ const Index = () => {
           </div>
           {(searchQuery || filterDate) && (
             <p className="text-sm text-muted-foreground mt-3">
-              Showing {filteredProductions.length} of {productions.length} productions
+              Showing {filteredProductions.length} of {productions.length}{" "}
+              productions
             </p>
           )}
         </CardContent>
@@ -151,7 +169,8 @@ const Index = () => {
             <div>
               <CardTitle>Production History</CardTitle>
               <CardDescription>
-                All your food production records with automatic cost calculations
+                All your food production records with automatic cost
+                calculations
               </CardDescription>
             </div>
             {isSyncing && (
@@ -212,8 +231,7 @@ const Index = () => {
                   {filteredProductions
                     .sort(
                       (a, b) =>
-                        new Date(b.date).getTime() -
-                        new Date(a.date).getTime()
+                        new Date(b.date).getTime() - new Date(a.date).getTime(),
                     )
                     .map((production) => (
                       <TableRow
@@ -226,7 +244,9 @@ const Index = () => {
                         <TableCell className="font-mono text-sm text-primary">
                           {production.batchNo}
                         </TableCell>
-                        <TableCell>{getRecipeName(production.recipeId)}</TableCell>
+                        <TableCell>
+                          {getRecipeName(production.recipeId)}
+                        </TableCell>
                         <TableCell className="text-right">
                           {production.productionQuantity}
                         </TableCell>

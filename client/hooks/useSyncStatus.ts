@@ -41,7 +41,7 @@ export const useSyncStatus = () => {
       console.error("[CostCalc] Connection check failed:", error);
       setIsConnected(false);
       setSyncError(
-        error instanceof Error ? error.message : "Connection check failed"
+        error instanceof Error ? error.message : "Connection check failed",
       );
       setLastChecked(new Date());
       return false;

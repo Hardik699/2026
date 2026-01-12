@@ -27,9 +27,11 @@ export function createServer() {
       console.log("[CostCalc] 🚀 Server initialized with MongoDB connection");
     })
     .catch((error) => {
-      console.warn("[CostCalc] ⚠️  MongoDB connection failed. App will run in offline mode.");
       console.warn(
-        "[CostCalc] Please verify your MONGODB_URI environment variable and MongoDB Atlas credentials."
+        "[CostCalc] ⚠️  MongoDB connection failed. App will run in offline mode.",
+      );
+      console.warn(
+        "[CostCalc] Please verify your MONGODB_URI environment variable and MongoDB Atlas credentials.",
       );
       dbConnected = false;
     });

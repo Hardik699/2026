@@ -14,7 +14,7 @@ export const useAutoSync = (
   syncCallback: () => Promise<void>,
   isConnected: boolean,
   interval: number = 10000,
-  enabled: boolean = true
+  enabled: boolean = true,
 ) => {
   const syncTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isSyncingRef = useRef<boolean>(false);
