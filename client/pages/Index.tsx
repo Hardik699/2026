@@ -172,19 +172,26 @@ const Index = () => {
           </div>
         </CardHeader>
         <CardContent>
-          {filteredProductions.length === 0 && (productions.length === 0 || (searchQuery || filterDate)) ? (
+          {/* Show empty state only if there's truly no data OR we're filtering with no results */}
+          {filteredProductions.length === 0 ? (
             <div className="text-center py-12">
               <div className="w-16 h-16 bg-card rounded-full flex items-center justify-center mx-auto mb-4">
                 <Zap className="w-8 h-8 text-muted-foreground" />
               </div>
               <p className="text-muted-foreground mb-4">
-                No productions yet. Start by creating your first production.
+                {productions.length === 0
+                  ? "No productions yet. Start by creating your first production."
+                  : searchQuery || filterDate
+                    ? "No productions match your search or filter. Try adjusting your criteria."
+                    : "No productions yet. Start by creating your first production."}
               </p>
-              <Link to="/production">
-                <Button className="bg-gradient-to-r from-primary to-secondary">
-                  Create First Production
-                </Button>
-              </Link>
+              {productions.length === 0 && (
+                <Link to="/production">
+                  <Button className="bg-gradient-to-r from-primary to-secondary">
+                    Create First Production
+                  </Button>
+                </Link>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">
