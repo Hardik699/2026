@@ -147,10 +147,29 @@ const Index = () => {
       {/* Productions Table */}
       <Card className="border-border">
         <CardHeader>
-          <CardTitle>Production History</CardTitle>
-          <CardDescription>
-            All your food production records with automatic cost calculations
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Production History</CardTitle>
+              <CardDescription>
+                All your food production records with automatic cost calculations
+              </CardDescription>
+            </div>
+            {isSyncing && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <style>{`
+                  @keyframes rotate {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                  }
+                  .sync-icon-spin {
+                    animation: rotate 0.8s linear infinite;
+                  }
+                `}</style>
+                <RefreshCw size={16} className="sync-icon-spin" />
+                <span>Syncing...</span>
+              </div>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {filteredProductions.length === 0 && (productions.length === 0 || (searchQuery || filterDate)) ? (
