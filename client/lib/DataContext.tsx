@@ -272,6 +272,11 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
         rawMaterials,
         recipes,
         productions,
+        isConnected,
+        isSyncing,
+        lastSyncTime,
+        syncError,
+        syncCount,
         addCategory,
         updateCategory,
         deleteCategory,
@@ -283,6 +288,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
         deleteRecipe,
         addProduction,
         deleteProduction,
+        checkDatabaseConnection,
+        syncAllData,
       }}
     >
       {children}
