@@ -4,6 +4,8 @@ import React, {
   useState,
   ReactNode,
   useEffect,
+  useCallback,
+  useRef,
 } from "react";
 import {
   RawMaterial,
@@ -19,6 +21,11 @@ interface DataContextType {
   rawMaterials: RawMaterial[];
   recipes: Recipe[];
   productions: Production[];
+  isConnected: boolean;
+  isSyncing: boolean;
+  lastSyncTime: Date | null;
+  syncError: string | null;
+  syncCount: number;
   addCategory: (category: Category) => void;
   updateCategory: (id: string, category: Category) => void;
   deleteCategory: (id: string) => void;
@@ -30,6 +37,8 @@ interface DataContextType {
   deleteRecipe: (id: string) => void;
   addProduction: (production: Production) => void;
   deleteProduction: (id: string) => void;
+  checkDatabaseConnection: () => Promise<boolean>;
+  syncAllData: () => Promise<void>;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -41,8 +50,100 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
   const [rawMaterials, setRawMaterials] = useState<RawMaterial[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [productions, setProductions] = useState<Production[]>([]);
+  const [isConnected, setIsConnected] = useState<boolean>(false);
+  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncCount, setSyncCount] = useState<number>(0);
 
-  // Load data from API (auto-detects database type) on mount
+  // Ref to prevent multiple simultaneous syncs
+  const isSyncingRef = useRef<boolean>(false);
+
+  // Check database connection
+  const checkDatabaseConnection = useCallback(async (): Promise<boolean> => {
+    try {
+      const response = await fetch("/api/health", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Health check failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const connected = data.mongodb === "connected";
+
+      setIsConnected(connected);
+
+      if (!connected) {
+        setSyncError("Database disconnected. Reconnecting...");
+      } else {
+        setSyncError(null);
+      }
+
+      return connected;
+    } catch (error) {
+      console.error("[CostCalc] Connection check failed:", error);
+      setIsConnected(false);
+      setSyncError(
+        error instanceof Error ? error.message : "Connection check failed",
+      );
+      return false;
+    }
+  }, []);
+
+  // Sync all data from database
+  const syncAllData = useCallback(async (): Promise<void> => {
+    // Skip if already syncing
+    if (isSyncingRef.current || !isConnected) {
+      return;
+    }
+
+    isSyncingRef.current = true;
+    setIsSyncing(true);
+    setSyncError(null);
+
+    try {
+      // Fetch all data in parallel
+      const [cats, mats, recs, prods] = await Promise.all([
+        api.getCategories(),
+        api.getMaterials(),
+        api.getRecipes(),
+        api.getProductions(),
+      ]);
+
+      // Only update states if we got valid data
+      // This prevents showing "no data" state during sync
+      if (cats && Array.isArray(cats)) setCategories(cats);
+      if (mats && Array.isArray(mats)) setRawMaterials(mats);
+      if (recs && Array.isArray(recs)) setRecipes(recs);
+      if (prods && Array.isArray(prods)) setProductions(prods);
+
+      // Update sync metadata
+      setLastSyncTime(new Date());
+      setSyncCount((prev) => prev + 1);
+      setSyncError(null);
+
+      console.log("[CostCalc] Data sync completed successfully", {
+        categories: cats?.length,
+        materials: mats?.length,
+        recipes: recs?.length,
+        productions: prods?.length,
+      });
+    } catch (error) {
+      console.error("[CostCalc] Sync error:", error);
+      setSyncError(
+        error instanceof Error ? error.message : "Sync failed. Reconnecting...",
+      );
+      // Keep existing data on sync error
+    } finally {
+      isSyncingRef.current = false;
+      setIsSyncing(false);
+    }
+  }, [isConnected]);
+
+  // Load data from API on mount
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -56,14 +157,43 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
         setRawMaterials(mats);
         setRecipes(recs);
         setProductions(prods);
+        setLastSyncTime(new Date());
       } catch (error) {
-        console.error("[CostCalc] Error loading data:", error);
-        // Silently fail - data will be empty, user can add new data
+        console.error("[CostCalc] Error loading initial data:", error);
       }
     };
 
     loadData();
-  }, []);
+
+    // Check connection on mount
+    checkDatabaseConnection();
+  }, [checkDatabaseConnection]);
+
+  // Connection check interval (every 5 seconds)
+  useEffect(() => {
+    const connectionCheckTimer = setInterval(() => {
+      checkDatabaseConnection();
+    }, 5000);
+
+    return () => clearInterval(connectionCheckTimer);
+  }, [checkDatabaseConnection]);
+
+  // Auto-sync interval (every 10 seconds when connected)
+  useEffect(() => {
+    if (!isConnected) {
+      return;
+    }
+
+    // Sync immediately on connect
+    syncAllData();
+
+    // Setup interval for subsequent syncs
+    const syncTimer = setInterval(() => {
+      syncAllData();
+    }, 10000);
+
+    return () => clearInterval(syncTimer);
+  }, [isConnected, syncAllData]);
 
   // Save to API (auto-detects database type) whenever data changes
   // Note: For optimal performance, we're just syncing to localStorage
@@ -97,9 +227,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const updateCategory = (id: string, category: Category) => {
-    setCategories((prev) =>
-      prev.map((c) => (c.id === id ? category : c))
-    );
+    setCategories((prev) => prev.map((c) => (c.id === id ? category : c)));
   };
 
   const deleteCategory = (id: string) => {
@@ -111,9 +239,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const updateRawMaterial = (id: string, material: RawMaterial) => {
-    setRawMaterials((prev) =>
-      prev.map((m) => (m.id === id ? material : m))
-    );
+    setRawMaterials((prev) => prev.map((m) => (m.id === id ? material : m)));
   };
 
   const deleteRawMaterial = (id: string) => {
@@ -147,6 +273,11 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
         rawMaterials,
         recipes,
         productions,
+        isConnected,
+        isSyncing,
+        lastSyncTime,
+        syncError,
+        syncCount,
         addCategory,
         updateCategory,
         deleteCategory,
@@ -158,6 +289,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({
         deleteRecipe,
         addProduction,
         deleteProduction,
+        checkDatabaseConnection,
+        syncAllData,
       }}
     >
       {children}

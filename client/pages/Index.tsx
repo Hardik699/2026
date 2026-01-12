@@ -4,7 +4,15 @@ import { formatCurrency, formatDate } from "@/lib/calculations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
-import { Eye, Trash2, Plus, Zap, Search, Calendar } from "lucide-react";
+import {
+  Eye,
+  Trash2,
+  Plus,
+  Zap,
+  Search,
+  Calendar,
+  RefreshCw,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -13,10 +21,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 const Index = () => {
-  const { productions, recipes, deleteProduction } = useData();
+  const { productions, recipes, deleteProduction, isSyncing } = useData();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterDate, setFilterDate] = useState("");
 
@@ -49,21 +63,21 @@ const Index = () => {
     {
       label: "Total Raw Cost",
       value: formatCurrency(
-        filteredProductions.reduce((sum, p) => sum + p.rawCost, 0)
+        filteredProductions.reduce((sum, p) => sum + p.rawCost, 0),
       ),
       color: "from-neon-pink to-accent",
     },
     {
       label: "Total Profit",
       value: formatCurrency(
-        filteredProductions.reduce((sum, p) => sum + p.profit, 0)
+        filteredProductions.reduce((sum, p) => sum + p.profit, 0),
       ),
       color: "from-neon-lime to-accent",
     },
     {
       label: "Total Final Cost",
       value: formatCurrency(
-        filteredProductions.reduce((sum, p) => sum + p.finalCost, 0)
+        filteredProductions.reduce((sum, p) => sum + p.finalCost, 0),
       ),
       color: "from-neon-cyan to-primary",
     },
@@ -92,7 +106,10 @@ const Index = () => {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, idx) => (
-          <Card key={idx} className="bg-card border-border hover:border-primary transition-colors">
+          <Card
+            key={idx}
+            className="bg-card border-border hover:border-primary transition-colors"
+          >
             <CardContent className="p-6">
               <p className="text-sm text-muted-foreground">{stat.label}</p>
               <p className="text-2xl font-bold mt-2 text-foreground">
@@ -138,7 +155,8 @@ const Index = () => {
           </div>
           {(searchQuery || filterDate) && (
             <p className="text-sm text-muted-foreground mt-3">
-              Showing {filteredProductions.length} of {productions.length} productions
+              Showing {filteredProductions.length} of {productions.length}{" "}
+              productions
             </p>
           )}
         </CardContent>
@@ -147,25 +165,52 @@ const Index = () => {
       {/* Productions Table */}
       <Card className="border-border">
         <CardHeader>
-          <CardTitle>Production History</CardTitle>
-          <CardDescription>
-            All your food production records with automatic cost calculations
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Production History</CardTitle>
+              <CardDescription>
+                All your food production records with automatic cost
+                calculations
+              </CardDescription>
+            </div>
+            {isSyncing && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <style>{`
+                  @keyframes rotate {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                  }
+                  .sync-icon-spin {
+                    animation: rotate 0.8s linear infinite;
+                  }
+                `}</style>
+                <RefreshCw size={16} className="sync-icon-spin" />
+                <span>Syncing...</span>
+              </div>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
-          {filteredProductions.length === 0 && (productions.length === 0 || (searchQuery || filterDate)) ? (
+          {/* Show empty state only if there's truly no data OR we're filtering with no results */}
+          {filteredProductions.length === 0 ? (
             <div className="text-center py-12">
               <div className="w-16 h-16 bg-card rounded-full flex items-center justify-center mx-auto mb-4">
                 <Zap className="w-8 h-8 text-muted-foreground" />
               </div>
               <p className="text-muted-foreground mb-4">
-                No productions yet. Start by creating your first production.
+                {productions.length === 0
+                  ? "No productions yet. Start by creating your first production."
+                  : searchQuery || filterDate
+                    ? "No productions match your search or filter. Try adjusting your criteria."
+                    : "No productions yet. Start by creating your first production."}
               </p>
-              <Link to="/production">
-                <Button className="bg-gradient-to-r from-primary to-secondary">
-                  Create First Production
-                </Button>
-              </Link>
+              {productions.length === 0 && (
+                <Link to="/production">
+                  <Button className="bg-gradient-to-r from-primary to-secondary">
+                    Create First Production
+                  </Button>
+                </Link>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -186,8 +231,7 @@ const Index = () => {
                   {filteredProductions
                     .sort(
                       (a, b) =>
-                        new Date(b.date).getTime() -
-                        new Date(a.date).getTime()
+                        new Date(b.date).getTime() - new Date(a.date).getTime(),
                     )
                     .map((production) => (
                       <TableRow
@@ -200,7 +244,9 @@ const Index = () => {
                         <TableCell className="font-mono text-sm text-primary">
                           {production.batchNo}
                         </TableCell>
-                        <TableCell>{getRecipeName(production.recipeId)}</TableCell>
+                        <TableCell>
+                          {getRecipeName(production.recipeId)}
+                        </TableCell>
                         <TableCell className="text-right">
                           {production.productionQuantity}
                         </TableCell>

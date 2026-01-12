@@ -10,10 +10,14 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { ConnectionStatus } from "./ConnectionStatus";
+import { useData } from "@/lib/DataContext";
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const location = useLocation();
+  const { isConnected, isSyncing, lastSyncTime, syncError, syncAllData } =
+    useData();
 
   const navItems = [
     { path: "/", label: "Dashboard", icon: BarChart3 },
@@ -31,7 +35,7 @@ const Layout = () => {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {/* Header */}
@@ -45,9 +49,7 @@ const Layout = () => {
                 <h1 className="text-xl font-bold text-sidebar-foreground">
                   CostCalc
                 </h1>
-                <p className="text-xs text-sidebar-accent-foreground">
-                  Pro
-                </p>
+                <p className="text-xs text-sidebar-accent-foreground">Pro</p>
               </div>
             </div>
             <button
@@ -72,7 +74,7 @@ const Layout = () => {
                   "flex items-center gap-3 px-4 py-3 rounded-lg transition-all",
                   isActive(item.path)
                     ? "bg-gradient-to-r from-sidebar-primary to-secondary text-sidebar-primary-foreground font-semibold"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent",
                 )}
               >
                 <Icon className="w-5 h-5" />
@@ -97,14 +99,27 @@ const Layout = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Mobile Menu Button */}
-        <div className="lg:hidden bg-sidebar border-b border-sidebar-border p-4">
+        {/* Header with Connection Status */}
+        <div className="bg-card border-b border-border px-6 py-4 flex items-center justify-between gap-4">
+          {/* Mobile Menu Button */}
           <button
             onClick={() => setSidebarOpen(true)}
-            className="p-2 hover:bg-sidebar-accent rounded-lg"
+            className="lg:hidden p-2 hover:bg-card rounded-lg"
           >
             <Menu className="w-6 h-6" />
           </button>
+
+          {/* Spacer */}
+          <div className="flex-1 hidden lg:block" />
+
+          {/* Connection Status */}
+          <ConnectionStatus
+            isConnected={isConnected}
+            isSyncing={isSyncing}
+            lastSyncTime={lastSyncTime}
+            syncError={syncError}
+            onManualSync={syncAllData}
+          />
         </div>
 
         {/* Content */}
