@@ -4,7 +4,7 @@ import { formatCurrency, formatDate } from "@/lib/calculations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
-import { Eye, Trash2, Plus, Zap, Search, Calendar } from "lucide-react";
+import { Eye, Trash2, Plus, Zap, Search, Calendar, RefreshCw } from "lucide-react";
 import {
   Table,
   TableBody,
